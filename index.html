@@ -26,9 +26,9 @@ button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
 .panel{position:fixed;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.07)}
 #bar{left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sa));display:flex;gap:4px;padding:6px;z-index:5}
-#bar button{border:0;font-size:11px;padding:8px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px}
+#bar button{border:0;font-size:12px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:68px}
 #bar i{font-style:normal;font-size:20px;line-height:1}
-.menu{left:50%;transform:translateX(-50%);bottom:calc(88px + var(--sa));padding:14px;width:min(340px,calc(100vw - 24px));display:none;z-index:6;max-height:calc(100vh - 150px);overflow:auto}
+.menu{left:50%;transform:translateX(-50%);bottom:calc(88px + var(--sa));padding:14px;width:min(340px,calc(100vw - 24px));display:none;z-index:6}
 .menu.show{display:block}
 .menu label{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--mut)}
 .menu input[type=range]{flex:1;accent-color:var(--ink)}
@@ -43,12 +43,6 @@ button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 #joy{position:fixed;left:22px;bottom:calc(110px + var(--sa));width:124px;height:124px;border-radius:50%;background:rgba(23,23,28,.05);border:1px solid var(--line);touch-action:none;z-index:4;display:none}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:var(--ink);opacity:.8;transform:translate(-50%,-50%);pointer-events:none}
 #tin{position:fixed;z-index:7;border:0;border-bottom:1px dashed #aaa;background:transparent;outline:none;padding:0;width:60vw;max-width:520px;height:1.3em;line-height:1.3;user-select:text;-webkit-user-select:text}
-.tx{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;user-select:text;-webkit-user-select:text}
-#hc{display:block;margin-top:8px;width:216px;height:144px;border:1px solid var(--line);border-radius:8px;touch-action:none;image-rendering:pixelated;background:repeating-conic-gradient(#f1f1f4 0 25%,#fff 0 50%) 0 0/18px 18px}
-.hp{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.hp button{width:26px;height:26px;padding:0;border-radius:6px}.hp button.on{outline:2px solid var(--ink);outline-offset:1px}
-.vid{position:fixed;left:0;top:0;transform-origin:0 0;z-index:2;pointer-events:none;background:#000;border-radius:4px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.2)}
-.vid iframe{width:100%;height:100%;border:0}
-.vb{position:fixed;left:0;top:0;z-index:3;display:flex;gap:6px}.vb button{padding:6px 14px}
 </style></head><body>
 
 <div id="menu" class="screen">
@@ -93,29 +87,18 @@ button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   <button id="cbtn" class="big pri" style="width:100%">Criar personagem</button>
   <label>Cor do personagem <input type="color" id="cc" value="#17171c"></label>
   <label style="color:var(--ink)"><input type="checkbox" id="paint"> Desenhar com o dedo ou mouse (usa o menu de desenho)</label>
-  <p class="h" style="color:var(--ink)">Chapéu: desenhe abaixo (ele se ajusta sozinho na cabeça)</p>
-  <canvas id="hc" width="12" height="8"></canvas><div class="hp" id="hp"></div>
-  <div class="row" style="margin-top:8px"><button id="hclr">Limpar chapéu</button></div>
   <p class="h">PC: WASD ou setas. Celular: joystick.</p>
  </div>
 
- <div id="m-vid" class="menu panel"><b>Vídeo do YouTube</b>
-  <input id="vurl" class="tx" placeholder="Cole o link do vídeo" autocomplete="off" style="margin-top:10px">
-  <button id="vgo" class="pri" style="width:100%;margin-top:10px">Colocar player aqui</button>
-  <div id="vmsg" class="h" style="color:#b3261e"></div>
-  <p class="h">Todos na sala veem o mesmo vídeo e controlam o play pelo botão abaixo dele. O som só toca perto do player e diminui com a distância e com o zoom out.</p>
- </div>
  <div id="bar" class="panel">
   <button data-t="move" class="on"><i>✥</i>Mover</button>
   <button data-t="draw"><i>✎</i>Desenhar</button>
   <button data-t="text"><i>T</i>Texto</button>
   <button data-t="char"><i>◉</i>Personagem</button>
-  <button data-t="vid"><i>▶</i>Vídeo</button>
  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const $=id=>document.getElementById(id), r1=v=>Math.round(v*10)/10;
 const FONTS=[['Sans','Arial,Helvetica,sans-serif'],['Serif','Georgia,serif'],['Mono','"Courier New",monospace'],['Manuscrita','Caveat,"Comic Sans MS",cursive'],['Pixel','"Press Start 2P",monospace'],['Impacto','"Bebas Neue",Impact,sans-serif']];
@@ -127,8 +110,6 @@ let cam={x:0,y:0,z:1},W,H,dpr,dirty=1,I=new Map(),P={},mine=[],ch=null,seq=0,K={
 let peer=null,conns=[],hostConn=null,isHost=false,code='',count=1,tpos=null,skipPlace=false;
 const me={id:Math.random().toString(36).slice(2,8),name:'Jogador'};
 const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-let H={},V=new Map(),myHat=Array(8).fill('.'.repeat(12));
-const ICE={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 
 /* ---------- interface ---------- */
 function setCol(c){S.col=c;document.querySelectorAll('.sw input').forEach(i=>i.value=c)}
@@ -148,35 +129,12 @@ $('bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.d
 $('zi').onclick=()=>zoomAt(W/2,H/2,1.25);$('zo').onclick=()=>zoomAt(W/2,H/2,.8);
 $('zr').onclick=()=>{cam={x:0,y:0,z:1};dirty=1};
 $('undo').onclick=()=>{while(mine.length){const id=mine.pop();if(I.delete(id)){send({t:'del',id});dirty=1;break}}};
-$('cbtn').onclick=()=>{if(ch){ch=null;send({t:'pl',id:me.id})}else{ch={id:me.id,x:cam.x,y:cam.y,a:0,m:false,c:$('cc').value,n:me.name};hatSync();$('m-char').classList.remove('show')}updChar()};
+$('cbtn').onclick=()=>{if(ch){ch=null;send({t:'pl',id:me.id})}else{ch={x:cam.x,y:cam.y,a:0,m:false,c:$('cc').value,n:me.name};$('m-char').classList.remove('show')}updChar()};
 function updChar(){$('cbtn').textContent=ch?'Sair do personagem':'Criar personagem';$('cbtn').classList.toggle('pri',!ch);$('joy').style.display=ch&&coarse?'block':'none';jv={x:0,y:0}}
 function badge(){const r=$('room');r.hidden=!peer;r.innerHTML='Sala <b>'+code+'</b> · '+count+'/5'}
 $('room').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(code);const r=$('room');r.textContent='Código copiado';setTimeout(badge,1200)};
 document.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')e.target.blur()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
-
-/* ---------- chapéu ---------- */
-const PAL=['#17171c','#ffffff','#e5484d','#f76b15','#f5c400','#30a46c','#0091ff','#8e4ec6','#8b5a2b','#ff8fb1','#7a7a85'];
-let hcol=0,hdn=false;const hx=$('hc').getContext('2d'),hp=$('hp');
-PAL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label','Cor '+c);b.onclick=()=>{hcol=i;hsel()};hp.append(b)});
-const hb=document.createElement('button');hb.textContent='⌫';hb.setAttribute('aria-label','Apagar');hb.onclick=()=>{hcol=-1;hsel()};hp.append(hb);
-function hsel(){[...hp.children].forEach((b,i)=>b.classList.toggle('on',i===(hcol<0?PAL.length:hcol)))}
-function hdraw(){hx.clearRect(0,0,12,8);myHat.forEach((r,y)=>{for(let x=0;x<12;x++)if(r[x]!=='.'){hx.fillStyle=PAL[parseInt(r[x],16)];hx.fillRect(x,y,1,1)}})}
-function hxy(e){const r=$('hc').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*12),y=Math.floor((e.clientY-r.top)/r.height*8);
- if(x<0||y<0||x>11||y>7)return;const c=hcol<0?'.':hcol.toString(16),row=myHat[y];if(row[x]===c)return;myHat[y]=row.slice(0,x)+c+row.slice(x+1);hdraw()}
-function hatSync(){H[me.id]=myHat;send({t:'hat',id:me.id,h:myHat})}
-$('hc').onpointerdown=e=>{hdn=true;$('hc').setPointerCapture(e.pointerId);hxy(e)};
-$('hc').onpointermove=e=>{if(hdn)hxy(e)};
-$('hc').onpointerup=()=>{hdn=false;hatSync()};
-$('hclr').onclick=()=>{myHat=Array(8).fill('.'.repeat(12));hdraw();hatSync()};
-hsel();hdraw();
-function hatDraw(g,ox,oy,ps){
- if(!g)return;let a=99,b=99,c=-1,d=-1;
- g.forEach((r,y)=>{for(let x=0;x<12;x++)if(r[x]!=='.'){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}});
- if(c<0)return;
- const bw=c-a+1,bh=d-b+1,cs=Math.min(8*ps/bw,6*ps/bh),x0=ox+3*ps-bw*cs/2,y0=oy+ps*.5-bh*cs;
- g.forEach((r,y)=>{for(let x=a;x<=c;x++)if(r[x]!=='.'){ctx.fillStyle=PAL[parseInt(r[x],16)];ctx.fillRect(x0+(x-a)*cs,y0+(y-b)*cs,cs+.4,cs+.4)}});
-}
 
 /* ---------- joystick ---------- */
 const jy=$('joy'),kn=$('knob');let jid=null;
@@ -199,20 +157,14 @@ function drawStroke(s){
  ctx.globalAlpha=1;ctx.setLineDash([]);
 }
 function pdraw(q){
- const ps=5,ox=q.x-3*ps,oy=q.y-8*ps,ph=Math.floor(performance.now()/170)%2;
- ['.hhhh.','hehheh','.hhhh.','abbbba','abbbba','.bbbb.','.l..l.','.f..f.'].forEach((row,j)=>{for(let i=0;i<6;i++){const k=row[i];if(k==='.')continue;
-  if(k==='f'&&q.m&&(i<3)!==(ph===0))continue;
-  ctx.fillStyle=k==='h'||k==='a'?'#f2c9a0':k==='e'||k==='f'?'#17171c':k==='b'?q.c:'#3a3a44';
-  ctx.fillRect(ox+i*ps,oy+j*ps,ps+.4,ps+.4)}});
- hatDraw(H[q.id],ox,oy,ps);
- ctx.font=(11/cam.z)+'px system-ui,sans-serif';ctx.fillStyle='#9a9aa3';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(q.n||'',q.x,q.y+5/cam.z);ctx.textAlign='left';
+ if(!q.m||Math.floor(performance.now()/140)%2===0){const px=-Math.sin(q.a)*9,py=Math.cos(q.a)*9,s=5;ctx.fillStyle=q.c;ctx.fillRect(q.x+px-s/2,q.y+py-s/2,s,s);ctx.fillRect(q.x-px-s/2,q.y-py-s/2,s,s)}
+ ctx.font=(11/cam.z)+'px system-ui,sans-serif';ctx.fillStyle='#9a9aa3';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(q.n||'',q.x,q.y+16/cam.z);ctx.textAlign='left';
 }
 function render(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  const z=cam.z;ctx.setTransform(z*dpr,0,0,z*dpr,(W/2-cam.x*z)*dpr,(H/2-cam.y*z)*dpr);
  const x0=cam.x-W/2/z,y0=cam.y-H/2/z,x1=cam.x+W/2/z,y1=cam.y+H/2/z;
  for(const s of I.values()){
-  if(s.k==='v')continue;
   if(s.k==='t'){ctx.font=s.z+'px '+s.f;ctx.fillStyle=s.c;ctx.textBaseline='top';ctx.fillText(s.t,s.x,s.y);continue}
   const m=s.w*(s.k==='m'?2.5:1),b=s.b;if(b[2]+m<x0||b[0]-m>x1||b[3]+m<y0||b[1]-m>y1)continue;
   drawStroke(s);
@@ -222,7 +174,6 @@ function render(){
 }
 function ds(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p.x-a[0])*dx+(p.y-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(a[0]+t*dx-p.x,a[1]+t*dy-p.y)}
 function hit(s,w,r){
- if(s.k==='v')return false;
  if(s.k==='t'){ctx.font=s.z+'px '+s.f;const tw=ctx.measureText(s.t).width;return w.x>s.x-r&&w.x<s.x+tw+r&&w.y>s.y-r&&w.y<s.y+s.z*1.2+r}
  const b=s.b,m=r+s.w;if(w.x<b[0]-m||w.x>b[2]+m||w.y<b[1]-m||w.y>b[3]+m)return false;
  return s.p.some((q,i)=>ds(w,q,s.p[i+1]||q)<m);
@@ -242,7 +193,7 @@ cv.addEventListener('pointerdown',e=>{
  if(ptr.size===2){endAction();const [a,b]=[...ptr.values()];g={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};mode='g';return}
  if(ptr.size>2)return;
  const w=wpos(e.clientX,e.clientY);moved=false;sx=e.clientX;sy=e.clientY;lw={x:sx,y:sy};
- if(e.button===1||e.button===2||K[' ']||S.tool==='move'||S.tool==='vid')mode='pan';
+ if(e.button===1||e.button===2||K[' ']||S.tool==='move')mode='pan';
  else if(S.tool==='draw'||(S.tool==='char'&&S.paint)){
   if(S.kind==='e'){mode='er';erase(w)}
   else{mode='dr';cur={id:me.id+'-'+(seq++),k:S.kind,c:S.col,w:S.sz/cam.z,p:[],b:[w.x,w.y,w.x,w.y]};addPt(cur,r1(w.x),r1(w.y));add(cur);buf=[]}
@@ -273,7 +224,7 @@ $('tin').onblur=commitText;
 $('tin').onkeydown=e=>{if(e.key==='Enter')commitText();if(e.key==='Escape'){e.target.value='';commitText()}};
 
 /* ---------- teclado ---------- */
-const typing=()=>{const a=document.activeElement;return a&&(a.id==='tin'||a.id==='nm'||a.id==='cd'||a.id==='vurl'||a.tagName==='SELECT')};
+const typing=()=>{const a=document.activeElement;return a&&(a.id==='tin'||a.id==='nm'||a.id==='cd'||a.tagName==='SELECT')};
 addEventListener('keydown',e=>{if(typing()||$('app').hidden)return;const k=e.key.toLowerCase();K[k]=1;if(k===' ')e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();K[k]=0;if(k===' '&&!$('app').hidden)e.preventDefault()});
 addEventListener('blur',()=>K={});
@@ -282,12 +233,10 @@ addEventListener('blur',()=>K={});
 function send(m,except){if(!peer)return;if(isHost)conns.forEach(c=>c!==except&&c.open&&c.send(m));else if(hostConn&&hostConn.open)hostConn.send(m)}
 function recv(m){
  switch(m.t){
-  case 'init':I=new Map(m.items.map(i=>[i.id,i]));I.forEach(i=>{if(i.k==='v')i.s.at=Date.now()});H=m.hats||{};H[me.id]=myHat;count=m.n;badge();break;
-  case 'add':if(m.i.k==='v'){if(vcount()>=2)break;m.i.s.at=Date.now()}I.set(m.i.id,m.i);break;
-  case 'pt':{const s=I.get(m.id);if(s&&s.p)m.p.forEach(q=>addPt(s,q[0],q[1]));break}
+  case 'init':I=new Map(m.items.map(i=>[i.id,i]));count=m.n;badge();break;
+  case 'add':I.set(m.i.id,m.i);break;
+  case 'pt':{const s=I.get(m.id);if(s)m.p.forEach(q=>addPt(s,q[0],q[1]));break}
   case 'del':I.delete(m.id);break;
-  case 'hat':if(Array.isArray(m.h)&&m.h.length===8&&m.h.every(r=>typeof r==='string'&&r.length===12))H[m.id]=m.h;break;
-  case 'vs':{const it=I.get(m.id);if(it&&it.k==='v'){it.s={pl:!!m.pl,pos:+m.pos||0,at:Date.now()};vapply(it)}break}
   case 'p':{const q=P[m.id];if(q)Object.assign(q,m,{x:q.x,y:q.y,tx:m.x,ty:m.y});else P[m.id]={...m,tx:m.x,ty:m.y};break}
   case 'pl':delete P[m.id];break;
   case 'n':count=m.n;badge();break;
@@ -300,25 +249,25 @@ function bindHost(p){
   c.on('open',()=>{
    if(conns.length>=4){c.send({t:'full'});setTimeout(()=>c.close(),400);return}
    conns.push(c);count=conns.length+1;
-   c.send({t:'init',items:[...I.values()].map(i=>i.k==='v'?{...i,s:{pl:i.s.pl,pos:vcur(i)}}:i),hats:H,n:count});
+   c.send({t:'init',items:[...I.values()],n:count});
    send({t:'n',n:count},c);badge();
   });
-  c.on('data',m=>{if(!conns.includes(c))return;if(m.t==='hi'){conns.filter(x=>x!==c&&x.pid===m.id).forEach(x=>{x.pid=null;conns=conns.filter(y=>y!==x);try{x.close()}catch(e){}});c.pid=m.id;count=conns.length+1;send({t:'n',n:count});badge();return}recv(m);send(m,c)});
-  c.on('close',()=>{if(!conns.includes(c))return;conns=conns.filter(x=>x!==c);count=conns.length+1;if(c.pid){delete P[c.pid];delete H[c.pid];send({t:'pl',id:c.pid})}send({t:'n',n:count});badge();dirty=1});
+  c.on('data',m=>{if(!conns.includes(c))return;if(m.t==='hi'){c.pid=m.id;return}recv(m);send(m,c)});
+  c.on('close',()=>{if(!conns.includes(c))return;conns=conns.filter(x=>x!==c);count=conns.length+1;if(c.pid){delete P[c.pid];send({t:'pl',id:c.pid})}send({t:'n',n:count});badge();dirty=1});
  });
 }
 const err=t=>$('err').textContent=t;
 function enter(){
  me.name=$('nm').value.trim()||'Jogador';
  $('menu').hidden=true;$('app').hidden=false;
- cam={x:0,y:0,z:1};I=new Map();P={};H={};H[me.id]=myHat;mine=[];ch=null;K={};resize();updChar();badge();
+ cam={x:0,y:0,z:1};I=new Map();P={};mine=[];ch=null;K={};resize();updChar();badge();
 }
 function leave(msg){
  if($('app').hidden)return;
  try{peer&&peer.destroy()}catch(e){}
  peer=null;conns=[];hostConn=null;isHost=false;ch=null;P={};I=new Map();$('tin').hidden=true;tpos=null;
  document.querySelectorAll('.menu').forEach(x=>x.classList.remove('show'));
- $('app').hidden=true;$('menu').hidden=false;busy=false;$('join').disabled=$('host').disabled=false;err(msg||'');
+ $('app').hidden=true;$('menu').hidden=false;err(msg||'');
 }
 $('exit').onclick=()=>{if(confirm('Sair da tela branca? O desenho será perdido.'))leave()};
 $('solo').onclick=()=>{peer=null;err('');enter()};
@@ -326,77 +275,25 @@ function mkHost(tries){
  if(typeof Peer==='undefined'){err('A biblioteca P2P não carregou. Verifique sua internet.');return}
  err('Criando sala…');
  code=Array.from({length:5},()=>AB[Math.random()*AB.length|0]).join('');
- const p=new Peer('telabranca-'+code,ICE);
- p.on('open',()=>{busy=false;$('join').disabled=$('host').disabled=false;peer=p;isHost=true;conns=[];count=1;bindHost(p);enter()});
- p.on('error',e=>{if(peer)return;p.destroy();if(e.type==='unavailable-id'&&tries<5)mkHost(tries+1);else fail('Não foi possível criar a sala ('+e.type+').')});
+ const p=new Peer('telabranca-'+code);
+ p.on('open',()=>{peer=p;isHost=true;conns=[];count=1;bindHost(p);enter()});
+ p.on('error',e=>{if(peer)return;p.destroy();if(e.type==='unavailable-id'&&tries<5)mkHost(tries+1);else err('Não foi possível criar a sala ('+e.type+').')});
 }
-$('host').onclick=()=>{if(busy||peer)return;lock();mkHost(0)};
-let busy=false;
-function lock(){busy=true;$('join').disabled=$('host').disabled=true}
-function fail(m){busy=false;$('join').disabled=$('host').disabled=false;err(m)}
+$('host').onclick=()=>mkHost(0);
 $('join').onclick=()=>{
- if(busy||peer)return;
  const c=$('cd').value.trim().toUpperCase();
  if(c.length<5){err('Digite o código de 5 caracteres.');return}
  if(typeof Peer==='undefined'){err('A biblioteca P2P não carregou. Verifique sua internet.');return}
- lock();err('Conectando…');
- const p=new Peer(undefined,ICE);let ok=false,to=0;
- const stop=m=>{if(ok)return;clearTimeout(to);try{p.destroy()}catch(e){}fail(m)};
- to=setTimeout(()=>stop('Tempo esgotado. Confira o código ou tente de novo (algumas redes bloqueiam conexões diretas).'),20000);
+ err('Conectando…');
+ const p=new Peer();let ok=false;
+ const to=setTimeout(()=>{if(!ok){p.destroy();err('Tempo esgotado. Confira o código e tente de novo.')}},12000);
  p.on('open',()=>{
   const cn=p.connect('telabranca-'+c,{reliable:true});
-  cn.on('open',()=>{if(ok)return;ok=true;clearTimeout(to);busy=false;$('join').disabled=$('host').disabled=false;peer=p;isHost=false;hostConn=cn;code=c;enter();cn.send({t:'hi',id:me.id});if(myHat.join('')!=='.'.repeat(96))cn.send({t:'hat',id:me.id,h:myHat})});
+  cn.on('open',()=>{ok=true;clearTimeout(to);peer=p;isHost=false;hostConn=cn;code=c;enter();cn.send({t:'hi',id:me.id})});
   cn.on('data',recv);
-  cn.on('close',()=>{if(ok)leave('O host saiu da sala.');else stop('Conexão recusada pelo host.')});
-  cn.on('error',()=>stop('Não foi possível conectar.'));
+  cn.on('close',()=>{if(ok)leave('O host saiu da sala.')});
  });
- p.on('error',e=>{if(!ok)stop(e.type==='peer-unavailable'?'Sala não encontrada.':'Erro de conexão ('+e.type+').')});
-};
-
-/* ---------- vídeo do YouTube ---------- */
-const vcount=()=>{let n=0;for(const i of I.values())if(i.k==='v')n++;return n};
-const vcur=i=>i.s.pl?i.s.pos+(Date.now()-i.s.at)/1000:i.s.pos;
-function vapply(it){const v=V.get(it.id);if(!v||!v.ready)return;try{v.p.seekTo(vcur(it),true);it.s.pl?v.p.playVideo():v.p.pauseVideo()}catch(e){}}
-function vsend(it,pl){const v=V.get(it.id);let pos=vcur(it);if(v&&v.ready){try{pos=v.p.getCurrentTime()}catch(e){}}it.s={pl,pos,at:Date.now()};vapply(it);send({t:'vs',id:it.id,pl,pos})}
-function syncV(){
- for(const [id,v] of V)if(!I.has(id)){try{v.p&&v.p.destroy()}catch(e){}v.el.remove();v.bar.remove();V.delete(id)}
- if(!(window.YT&&YT.Player))return;
- for(const it of I.values()){
-  if(it.k!=='v'||V.has(it.id)||!/^[\w-]{11}$/.test(it.vid))continue;
-  const w=Number(it.w)||480,el=document.createElement('div');el.className='vid';el.style.width=w+'px';el.style.height=w*9/16+'px';el.innerHTML='<div></div>';
-  const bar=document.createElement('div');bar.className='vb';bar.innerHTML='<button class="pp">▶</button><button class="xx" aria-label="Remover vídeo">✕</button>';
-  $('app').append(el,bar);
-  const v={id:it.id,el,bar,ready:false,vol:-1};V.set(it.id,v);
-  bar.querySelector('.pp').onclick=()=>{const o=I.get(v.id);if(o)vsend(o,!o.s.pl)};
-  bar.querySelector('.xx').onclick=()=>{I.delete(v.id);send({t:'del',id:v.id});dirty=1};
-  v.p=new YT.Player(el.firstChild,{width:'100%',height:'100%',videoId:it.vid,playerVars:{controls:0,disablekb:1,fs:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3},
-   events:{onReady:()=>{v.ready=true;const o=I.get(v.id);if(o)vapply(o)},onStateChange:e=>{const o=I.get(v.id);if(o&&e.data===0)o.s={pl:false,pos:0,at:Date.now()}}}});
- }
-}
-function posV(){
- const z=cam.z,lx=ch?ch.x:cam.x,ly=ch?ch.y:cam.y;
- for(const v of V.values()){
-  const it=I.get(v.id);if(!it)continue;
-  const w=Number(it.w)||480,h=w*9/16,sx=(it.x-cam.x)*z+W/2,sy=(it.y-cam.y)*z+H/2,vis=(sx>W||sy>H||sx+w*z<0||sy+h*z<0)?'hidden':'visible';
-  v.el.style.transform='translate('+sx+'px,'+sy+'px) scale('+z+')';v.el.style.visibility=vis;
-  v.bar.style.transform='translate('+(sx+w*z/2)+'px,'+(sy+h*z+6)+'px) translateX(-50%)';v.bar.style.visibility=vis;
-  v.bar.firstChild.textContent=it.s.pl?'⏸':'▶';
-  if(v.ready){
-   /* distância até a borda do vídeo + "altura" da câmera (zoom out afasta) */
-   const dx=Math.max(it.x-lx,0,lx-it.x-w),dy=Math.max(it.y-ly,0,ly-it.y-h),D=Math.hypot(dx,dy,300/z);
-   const vol=Math.round(Math.pow(Math.max(0,Math.min(1,(1500-D)/1150)),1.5)*100);
-   if(vol!==v.vol){v.vol=vol;try{v.p.setVolume(vol);vol?v.p.unMute():v.p.mute()}catch(e){}}
-  }
- }
-}
-setInterval(syncV,400);
-$('vgo').onclick=()=>{
- const t=$('vurl').value.trim(),m=t.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/)||t.match(/^([\w-]{11})$/);
- if(!m){$('vmsg').textContent='Link inválido. Cole um link do YouTube.';return}
- if(vcount()>=2){$('vmsg').textContent='Limite de 2 vídeos. Remova um com o botão ✕.';return}
- const w=Math.round(Math.min(1600,Math.max(160,480/cam.z)));
- add({id:me.id+'-'+(seq++),k:'v',vid:m[1],x:r1(cam.x-w/2),y:r1(cam.y-w*9/32),w,s:{pl:false,pos:0,at:Date.now()}});
- syncV();$('vmsg').textContent='';$('vurl').value='';$('m-vid').classList.remove('show');
+ p.on('error',e=>{if(!ok){clearTimeout(to);p.destroy();err(e.type==='peer-unavailable'?'Sala não encontrada.':'Erro de conexão ('+e.type+').')}});
 };
 
 /* ---------- loop ---------- */
@@ -415,7 +312,7 @@ function loop(t){
   }
   let any=false;
   for(const id in P){const q=P[id],f=Math.min(1,dt*14);q.x+=(q.tx-q.x)*f;q.y+=(q.ty-q.y)*f;any=true}
-  posV();if(dirty||ch||any){render();dirty=0}
+  if(dirty||ch||any){render();dirty=0}
  }
  requestAnimationFrame(loop);
 }
