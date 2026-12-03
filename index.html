@@ -47,6 +47,7 @@ button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 #hc{display:block;margin-top:8px;width:216px;height:144px;border:1px solid var(--line);border-radius:8px;touch-action:none;image-rendering:pixelated;background:repeating-conic-gradient(#f1f1f4 0 25%,#fff 0 50%) 0 0/18px 18px}
 .hp{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.hp button{width:26px;height:26px;padding:0;border-radius:6px}.hp button.on{outline:2px solid var(--ink);outline-offset:1px}
 .vid{position:fixed;left:0;top:0;transform-origin:0 0;z-index:2;pointer-events:none;background:#000;border-radius:4px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.2)}
+.vid.on{pointer-events:auto}
 .vid iframe{width:100%;height:100%;border:0}
 .vb{position:fixed;left:0;top:0;z-index:3;display:flex;gap:6px}.vb button{padding:6px 14px}
 </style></head><body>
@@ -103,7 +104,7 @@ button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   <input id="vurl" class="tx" placeholder="Cole o link do vídeo" autocomplete="off" style="margin-top:10px">
   <button id="vgo" class="pri" style="width:100%;margin-top:10px">Colocar player aqui</button>
   <div id="vmsg" class="h" style="color:#b3261e"></div>
-  <p class="h">Todos na sala veem o mesmo vídeo e controlam o play pelo botão abaixo dele. O som só toca perto do player e diminui com a distância e com o zoom out.</p>
+  <p class="h">Todos na sala veem o mesmo vídeo e controlam o play pelo botão abaixo dele. O som só toca perto do player e diminui com a distância e com o zoom out. Se aparecer anúncio, toque em 👆 e depois no botão Pular do próprio YouTube.</p>
  </div>
  <div id="bar" class="panel">
   <button data-t="move" class="on"><i>✥</i>Mover</button>
@@ -364,13 +365,14 @@ function syncV(){
  for(const it of I.values()){
   if(it.k!=='v'||V.has(it.id)||!/^[\w-]{11}$/.test(it.vid))continue;
   const w=Number(it.w)||480,el=document.createElement('div');el.className='vid';el.style.width=w+'px';el.style.height=w*9/16+'px';el.innerHTML='<div></div>';
-  const bar=document.createElement('div');bar.className='vb';bar.innerHTML='<button class="pp">▶</button><button class="xx" aria-label="Remover vídeo">✕</button>';
+  const bar=document.createElement('div');bar.className='vb';bar.innerHTML='<button class="pp">▶</button><button class="tc" aria-label="Interagir com o player" title="Interagir com o player (pular anúncio)">👆</button><button class="xx" aria-label="Remover vídeo">✕</button>';
   $('app').append(el,bar);
   const v={id:it.id,el,bar,ready:false,vol:-1};V.set(it.id,v);
   bar.querySelector('.pp').onclick=()=>{const o=I.get(v.id);if(o)vsend(o,!o.s.pl)};
+  bar.querySelector('.tc').onclick=e=>{e.currentTarget.classList.toggle('on',v.el.classList.toggle('on'))};
   bar.querySelector('.xx').onclick=()=>{I.delete(v.id);send({t:'del',id:v.id});dirty=1};
   v.p=new YT.Player(el.firstChild,{width:'100%',height:'100%',videoId:it.vid,playerVars:{controls:0,disablekb:1,fs:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3},
-   events:{onReady:()=>{v.ready=true;const o=I.get(v.id);if(o)vapply(o)},onStateChange:e=>{const o=I.get(v.id);if(o&&e.data===0)o.s={pl:false,pos:0,at:Date.now()}}}});
+   events:{onReady:()=>{v.ready=true;const o=I.get(v.id);if(o)vapply(o)},onStateChange:e=>{if(e.data===0&&I.has(v.id)){I.delete(v.id);send({t:'del',id:v.id});dirty=1}}}});
  }
 }
 function posV(){
